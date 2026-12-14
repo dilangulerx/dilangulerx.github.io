@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dilan Güler — Playable Portfolio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    :root {
+      --bg-deep: #09133a;
+      --bg-mid: #0d1b4c;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #132563 0%, #09133a 55%, #060d29 100%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s infinite;
+    }
+
+    .ascii-portrait {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5.5px;
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      color: rgba(191, 219, 254, 0.92);
+      user-select: none;
+      white-space: pre;
+    }
+
+    .section-slash {
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .plat-active {
+      text-shadow: 0 0 14px rgba(94, 234, 212, 0.7);
+      transition: text-shadow 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-teal-400/30 selection:text-teal-100">
+
+  <!-- Top Navigation Bar (matching Gazi's clean header) -->
+  <header class="sticky top-0 z-40 bg-[#081136]/85 backdrop-blur-md border-b border-white/10">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <a href="#home" class="text-sm font-bold text-white tracking-tight hover:text-teal-300 transition">Dilan Güler</a>
+        <nav class="hidden sm:flex items-center gap-4 text-xs font-medium text-slate-300">
+          <a href="#home" class="hover:text-white transition">Home</a>
+          <a href="#about" class="hover:text-white transition">About</a>
+          <a href="#experience" class="hover:text-white transition">Experience</a>
+          <a href="#projects" class="hover:text-white transition">Projects</a>
+          <a href="#skills" class="hover:text-white transition">Skills</a>
+        </nav>
+      </div>
+
+      <!-- Right: Game Controls & Social Links -->
+      <div class="flex items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-1.5 rounded-full border border-pink-400/35 bg-pink-500/15 px-2.5 py-1 mono text-pink-200">
+          <span>🧠</span>
+          <span><strong id="hud-brains">0</strong>/<span id="hud-total">10</span></span>
+        </div>
+
+        <button id="btn-mode" class="flex items-center gap-1.5 rounded-full border border-teal-400/50 bg-teal-400/15 px-3 py-1 text-[11px] font-bold text-teal-200 hover:bg-teal-400/25 transition mono cursor-pointer">
+          <span id="mode-dot" class="h-2 w-2 rounded-full bg-teal-300"></span>
+          <span id="mode-label">GAME MODE</span>
+        </button>
+
+        <button id="btn-sound" class="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/10 transition mono cursor-pointer" title="Toggle Sound">
+          SFX: ON
+        </button>
+
+        <button id="btn-restart" class="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/10 transition mono cursor-pointer" title="Restart (R)">
+          ↺
+        </button>
+
+        <div class="hidden md:flex items-center gap-2 pl-2 border-l border-white/15 text-slate-200">
+          <a href="mailto:dilangulerx@gmail.com" class="flex h-9 min-w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 px-2.5 text-xl leading-none hover:border-teal-300/70 hover:bg-teal-400/20 hover:text-white transition" title="Email">✉</a>
+          <a href="https://github.com/dilangulerx" target="_blank" rel="noopener noreferrer" class="flex h-9 items-center justify-center rounded-full border border-white/20 bg-white/10 px-3 text-sm font-bold hover:border-teal-300/70 hover:bg-teal-400/20 hover:text-white transition mono" title="GitHub">GH</a>
+          <a href="https://www.linkedin.com/in/dilan-güler-0b222b269" target="_blank" rel="noopener noreferrer" class="flex h-9 min-w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 px-2.5 text-sm font-bold hover:border-teal-300/70 hover:bg-teal-400/20 hover:text-white transition mono" title="LinkedIn">in</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast notification -->
+  <div id="toast-box" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 transform transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toast-text" class="rounded-full border border-teal-300/40 bg-[#081136]/95 px-4 py-1.5 text-xs font-semibold text-teal-200 shadow-lg backdrop-blur mono">
+      +1 Braincell!
+    </div>
+  </div>
+
+  <!-- Main Stage -->
+  <div id="game-stage" class="relative mx-auto max-w-5xl px-5 pt-6 pb-24">
+    <!-- Full-stage game canvas -->
+    <canvas id="game-canvas" class="pointer-events-none absolute inset-0 z-30"></canvas>
+
+    <!-- Subtle instruction strip -->
+    <div id="controls-hint" class="mb-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-blue-200/75 mono">
+      <span>Move: [← →] or [A D] · Jump: [Space / ↑] · Drop: [↓ / S] · Land on glowing lines &amp; collect 🧠!</span>
+      <span class="text-teal-300/80">Score: <strong id="hud-score">0</strong></span>
+    </div>
+
+    <!-- HERO SECTION (Open 2-column layout like screenshot) -->
+    <section id="home" class="min-h-[430px] flex flex-col md:flex-row items-center justify-between gap-10 py-6 mb-16">
+      <!-- Left: Dot-matrix / ASCII Silhouette Art -->
+      <div class="w-full md:w-5/12 flex justify-center md:justify-start">
+        <pre class="ascii-portrait" aria-hidden="true">
+
+                                              @*;,;@ @@@
+                                        @#;*@@+::,.,,,,.;
+                                   @#+;:,....,,,. . .,,..*@+#
+                                @*:::,,....           ...;##
+                              *;;;;:,::,...        .,::,. .*+*
+                            #::;;;:.,:,:,:.     .,,,;*#**;,  ,;#
+                           +,:;;+:,,;:::;.      ,:;:;;;;+#@*,  .;
+                         #;::;;+;;,;:,::,..     .....,,:;+*#@+. ,*
+                        *::,;:+;:,;:,,;,..            .,;+++*@# .;@
+                       *::,;:;::,::,,;,.  .,,.      ..,:;+++++@+ .#
+                      *,,,;;:;,,,:,,::. .,,.     .:;+*++*****+*@. *
+                      :,,,+,::,.,,.,:.         ,;+++++****##@@*@: +
+                     +,,,::,:...:..,..       .:+++++++++;;++++@@* :@
+                    #;,,,:,:...,,..,.     .,:+**+++**+;:;;;+*;,@# .@
+                    *,,,,;,,...,..,,.,;,,,:;+*++++****#*::+++:.;# ,@
+                   #;,,.::.,..,,.....:;:;;+++++++******@@;.+:,:*#.,@
+                   *,...+,.......,,.,:,:;+++++++++++++++#@+++@;,;#@
+                   ;...,*...........;,,:;;+++++++++++++++*@+++@;,;#@
+                  @: ..;:... ...... ..,:;+++++++++++++++++**+**#::@#
+                  @, .,;, . .... .   .,:;+++++++++++;;;;;;+++**#@*#
+                  #:..:,.., ..   .   .,:;+++++++++++++;;;;+++*#####
+                  ;,,,:,..,.,.   .   ..,:;;;;;;;;;;;;;;++**#+:,.,;
+                 @,,,::..:,,,      ....,::::;;;;;;;;;;;+:+*#@@;+@
+                 *.,;;, .:.:.      .....,,::;;;;;;;;;;;+#*;::;;
+                 :.,;:..,:.,       .......,,::;;;;;;;;+;++*#++
+                @..;:. ,;,,,       ..,,,,,...,:::;;;;;;;;;;;*
+                :.:;. .,:,:.      .,,,,:,:,,,,,,:::;;;;;+++*
+          @##*;:.,;,...,,:,       .,,::;;:::,,,,.,::::;;;;+
+ @#*##+,,..  .:,:;,.. .:,,          .,,::::,.. ...,,,,:::;+
+*...      ....:,:,.. .,,,.                        ...,::;*
+@, .     .,. .,,,.. .,,:. .                        .:#@@##
+@*  ..      ..,:.   ,,:, .                          .:@@#@###**
+@@:         ..,.  .,.,,                               ,+@@@#***
+@#*;        .,,   ,..,.                                 .;@@@#*
+@#+@.       .,.  .. ,.                                    .;#@#
+@#+@+       ,.  .. ,.                                       ;##
+@*+*@**:   ..  .. ..                                      .*@*+*
+@*++##@@.  ..... .,                                      :#*+++**
+@++++*##;@*.... .,.                                     ,#++++#*+
+@++++*@+:**...  .. .,:.,..                            .,++;;+#**#
+#++*#*@;:;+,.   .  .:::+**+;:;+++;.,;;.              .:;;;;;#@@@@#**#
+*++*#+@::+*.       .,,:;+++;*++**+:;;.            ., ,+;:;;#@;,..   .@
+;++#;+@:,;*.       .,:;;;*;;++;;,,::.             ,:.,;;:;#@.        ,
+#;**.*#:,;*.       .,:;;++:*;+:,:::;,            .:,.,+;;*@,          +
+*:., *@:,;+:      . :;;:;*;*;:,:::;;,.           .,..:++*#:           .@
+#,   ,+,,;;,      . ,;;++*:+::::::;:,...          . ;+**@;             :
++.                ,,:+++;+::+++++++;::;:.         .,+*#@;             .,#
+:,                  ,;+***,.,,;;++;::,::,         .:**+;.,;;++++++***#@@@
+                        .                             ,*@@#########@@@@
+.                                                    :+##****###########
+.                                                    :+++**************#
+...                                                 ..++*+++******####@#
+..,.                                                .,;+++**########***#
+..,:+;:,                                     ..... .+**#@@@@@@@@@@@@@@@@
+        </pre>
+      </div>
+
+      <!-- Right: Intro Copy -->
+      <div class="w-full md:w-7/12 text-left">
+        <h1 data-platform="Hero" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+          hi, <span class="text-teal-300">dilan</span> here.<span class="cursor-blink font-light text-teal-300">|</span>
+        </h1>
+        <p class="text-sm sm:text-base text-blue-100/85 leading-relaxed max-w-xl mb-6">
+          Computer Engineer from Akdeniz University, Türkiye. I build scalable systems across Full-Stack Development, AI / Machine Learning, and Embedded Systems — turning complex engineering problems into clean, reliable software.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a data-platform="Say Hi" href="mailto:dilangulerx@gmail.com" class="inline-flex items-center gap-2 rounded-md border border-white/40 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15 hover:border-teal-300 transition">
+            <span class="text-base leading-none">✉</span> Say Hi
+          </a>
+          <a href="https://github.com/dilangulerx" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-3.5 py-2 text-xs font-medium text-blue-100 hover:border-white/50 hover:text-white transition">
+            GitHub ↗
+          </a>
+          <a href="https://www.linkedin.com/in/dilan-güler-0b222b269" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-3.5 py-2 text-xs font-medium text-blue-100 hover:border-white/50 hover:text-white transition">
+            LinkedIn ↗
+          </a>
+         
+        </div>
+      </div>
+    </section>
+
+    <!-- / about me -->
+    <section id="about" class="mb-20 max-w-3xl">
+      <h2 data-platform="/ about me" class="section-slash text-2xl sm:text-3xl mb-5">/ about me</h2>
+      <p class="text-sm sm:text-base text-blue-100/85 leading-relaxed mb-4">
+        I completed my <strong>B.Sc. in Computer Engineering (English)</strong> at <strong>Akdeniz University</strong> (Sep 2021 – Sep 2026) and hold the <strong>Red Hat Certified System Administrator (RHCSA)</strong> certification.
+      </p>
+      <p class="text-sm sm:text-base text-blue-100/85 leading-relaxed">
+        Whether it's building multi-agent AI platforms, designing STM32 bootloaders, or debugging distributed tracing pipelines, I love exploring the full stack from bare-metal hardware to intelligent software. Languages: <strong>Turkish</strong> (Native), <strong>English</strong> (Medium of Instruction), and <strong>German</strong> (A1).
+      </p>
+    </section>
+
+    <!-- / experience -->
+    <section id="experience" class="mb-20 max-w-4xl">
+      <h2 data-platform="/ experience" class="section-slash text-2xl sm:text-3xl mb-8">/ experience</h2>
+
+      <div class="space-y-10">
+        <div class="border-l-2 border-teal-400/50 pl-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="Talya Elektraweb" class="text-lg font-bold text-white">Computer Engineering Intern @ <span class="text-teal-300">Talya Elektraweb</span></h3>
+            <span class="text-xs mono text-blue-200/70">June 2026 – July 2026 · Antalya</span>
+          </div>
+          <ul class="mt-2.5 space-y-2 text-sm text-blue-100/85 list-disc pl-4">
+            <li>Architected and evaluated an end-to-end observability and distributed tracing pipeline using <strong>Datadog (RUM, APM, DogStatsD)</strong> for full-stack React/FastAPI applications, delivering technical onboarding and cost-benefit analyses.</li>
+            <li>Reverse-engineered a distributed <strong>Node.js/TypeScript WebSocket</strong> messaging service powered by <strong>RabbitMQ</strong>, resolving critical memory-leak issues and proposing architectural reliability improvements.</li>
+          </ul>
+        </div>
+
+        <div class="border-l-2 border-teal-400/50 pl-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="Sensitfy" class="text-lg font-bold text-white">Embedded Systems Intern @ <span class="text-teal-300">Sensitfy</span></h3>
+            <span class="text-xs mono text-blue-200/70">July 2025 – September 2025 · Ankara</span>
+          </div>
+          <ul class="mt-2.5 space-y-2 text-sm text-blue-100/85 list-disc pl-4">
+            <li>Engineered a custom, fault-tolerant <strong>STM32 bootloader</strong> architecture and flash memory partitioning scheme to enable secure firmware updates and reliable execution.</li>
+            <li>Developed low-level communication drivers (<strong>UART, I²C, SPI</strong>) with <strong>CRC32</strong> integrity verification and validated hardware-level reliability using oscilloscopes and logic analyzers.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- / projects -->
+    <section id="projects" class="mb-20">
+      <h2 data-platform="/ projects" class="section-slash text-2xl sm:text-3xl mb-8">/ projects</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+        <div class="border-t border-white/15 pt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="AutiCare" class="text-base font-bold text-white">AutiCare — Autism Development Tracker</h3>
+            <span class="text-[11px] mono text-blue-200/60">May 2026</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100/80 mb-2.5">
+            Full-stack ASD tracking platform using React, FastAPI, MySQL, and Agentic AI workflows (LangGraph, CrewAI, MCP) with Human-in-the-Loop review.
+          </p>
+          <div class="flex items-center justify-between text-xs mono">
+            <span class="text-teal-300/80">React · FastAPI · LangGraph</span>
+            <div class="flex gap-3">
+              <a href="https://github.com/dilangulerx/AutiCare" target="_blank" rel="noopener noreferrer" class="text-blue-200 hover:text-white hover:underline">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-white/15 pt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="Hybrid Attendance" class="text-base font-bold text-white">Hybrid Attendance Verification</h3>
+            <span class="text-[11px] mono text-blue-200/60">May 2026</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100/80 mb-2.5">
+            Flutter mobile app + Python/FastAPI Voting Ensemble (KNN, Random Forest, SVM, GB) achieving <strong>88.4% accuracy</strong> for Wi-Fi fingerprinting &amp; QR verification.
+          </p>
+          <div class="flex items-center justify-between text-xs mono">
+            <span class="text-teal-300/80">Flutter · Python · ML</span>
+            <a href="https://github.com/dnaeda2507/HYBRID-ATTENDANCE-VERIFICATION-SYSTEM-SUPPORTED-BY-WI-FI-FINGERPRINTING" target="_blank" rel="noopener noreferrer" class="text-blue-200 hover:text-white hover:underline">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="border-t border-white/15 pt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="KG-Infused RAG" class="text-base font-bold text-white">KG-Infused RAG</h3>
+            <span class="text-[11px] mono text-blue-200/60">April 2026</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100/80 mb-2.5">
+            Modular GraphRAG pipeline integrating Neo4j Knowledge Graphs with LangChain, LlamaIndex, and vector embeddings to reduce LLM hallucinations.
+          </p>
+          <div class="flex items-center justify-between text-xs mono">
+            <span class="text-teal-300/80">Neo4j · LangChain · LlamaIndex</span>
+            <a href="https://github.com/dnaeda2507/KG_RAG_Project" target="_blank" rel="noopener noreferrer" class="text-blue-200 hover:text-white hover:underline">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="border-t border-white/15 pt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="Smart Parking" class="text-base font-bold text-white">Smart Parking &amp; Street Light</h3>
+            <span class="text-[11px] mono text-blue-200/60">May 2026</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100/80 mb-2.5">
+            ESP32 smart-city IoT system using IR/LDR sensors, MQTT, and Arduino IoT Cloud for real-time parking occupancy and automated lighting.
+          </p>
+          <div class="flex items-center justify-between text-xs mono">
+            <span class="text-teal-300/80">ESP32 · MQTT · IoT</span>
+            <a href="https://github.com/dilangulerx/smart-parking-system" target="_blank" rel="noopener noreferrer" class="text-blue-200 hover:text-white hover:underline">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="border-t border-white/15 pt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="Inventory System" class="text-base font-bold text-white">Inventory Management System</h3>
+            <span class="text-[11px] mono text-blue-200/60">Nov 2024</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100/80 mb-2.5">
+            Object-oriented inventory tracking and stock-alert platform built with Observer, Singleton, Composite, and Decorator design patterns.
+          </p>
+          <span class="text-xs mono text-teal-300/80">Java · OOP · Design Patterns</span>
+        </div>
+
+        <div class="border-t border-white/15 pt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h3 data-platform="Hospital DB" class="text-base font-bold text-white">Hospital Management Database</h3>
+            <span class="text-[11px] mono text-blue-200/60">May 2024</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100/80 mb-2.5">
+            Relational hospital database normalized to 3NF with ER modeling, SQL migration pipelines, and custom views.
+          </p>
+          <span class="text-xs mono text-teal-300/80">MySQL · ER Diagram · 3NF</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- / skills -->
+    <section id="skills" class="mb-12 max-w-4xl">
+      <h2 data-platform="/ skills" class="section-slash text-2xl sm:text-3xl mb-6">/ skills</h2>
+      <div class="flex flex-wrap gap-2 text-xs mono">
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Python</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">C / STM32</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">TypeScript / JS</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Java</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">LangGraph / CrewAI</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Neo4j / RAG</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Scikit-Learn</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">React / FastAPI</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Node.js / RabbitMQ</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Flutter / MySQL</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Datadog</span>
+        <span class="rounded border border-white/20 bg-white/5 px-3 py-1.5 text-blue-100">Linux (RHCSA)</span>
+      </div>
+    </section>
+
+    <!-- Bottom boundary -->
+    <div id="abyss-zone" class="mt-12 border-t border-rose-500/40 pt-4 text-center mono text-xs text-rose-300/80">
+      ▽ Don't fall below the bottom line!
+    </div>
+  </div>
+
+  <!-- On-screen Touch Controls -->
+  <div id="touch-controls" class="fixed bottom-4 right-4 z-40 flex items-center gap-2 select-none">
+    <button id="ctrl-left" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#081136]/90 text-base font-bold text-white shadow-lg active:bg-teal-400 active:text-slate-950 backdrop-blur cursor-pointer" aria-label="Move Left">◀</button>
+    <button id="ctrl-right" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#081136]/90 text-base font-bold text-white shadow-lg active:bg-teal-400 active:text-slate-950 backdrop-blur cursor-pointer" aria-label="Move Right">▶</button>
+    <button id="ctrl-down" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#081136]/90 text-base font-bold text-white shadow-lg active:bg-teal-400 active:text-slate-950 backdrop-blur cursor-pointer" aria-label="Drop Down">▼</button>
+    <button id="ctrl-jump" class="flex h-11 px-4 items-center justify-center rounded-full border border-teal-300/50 bg-teal-400/90 text-xs font-bold text-slate-950 shadow-lg active:bg-teal-300 mono cursor-pointer" aria-label="Jump">JUMP</button>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#050b24]/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-white/20 bg-[#0b1644] p-6 text-center shadow-2xl">
+      <div id="modal-badge" class="mx-auto mb-3 inline-flex rounded-full px-3 py-1 text-xs font-bold mono">STATUS</div>
+      <h2 id="modal-title" class="text-2xl font-extrabold text-white mb-2">Title</h2>
+      <p id="modal-desc" class="text-sm text-blue-100/80 mb-5">Description</p>
+      <div class="mb-5 grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#070f30] p-3 mono text-xs">
+        <div>
+          <div class="text-blue-200/60">BRAINCELLS</div>
+          <div id="modal-brains" class="text-base font-bold text-pink-300">0/10</div>
+        </div>
+        <div>
+          <div class="text-blue-200/60">SCORE</div>
+          <div id="modal-score" class="text-base font-bold text-teal-300">0</div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-3">
+        <button id="modal-restart" class="rounded-full bg-teal-400 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-teal-300 transition mono cursor-pointer">
+          PLAY AGAIN
+        </button>
+        <button id="modal-browse" class="rounded-full border border-white/25 bg-white/5 px-5 py-2 text-xs font-semibold text-white hover:bg-white/15 transition mono cursor-pointer">
+          BROWSE SITE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('game-stage');
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudBrains = document.getElementById('hud-brains');
+      const hudTotal = document.getElementById('hud-total');
+      const hudScore = document.getElementById('hud-score');
+
+      const btnMode = document.getElementById('btn-mode');
+      const modeDot = document.getElementById('mode-dot');
+      const modeLabel = document.getElementById('mode-label');
+      const btnSound = document.getElementById('btn-sound');
+      const btnRestart = document.getElementById('btn-restart');
+      const touchControls = document.getElementById('touch-controls');
+      const controlsHint = document.getElementById('controls-hint');
+
+      const modal = document.getElementById('game-modal');
+      const modalBadge = document.getElementById('modal-badge');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDesc = document.getElementById('modal-desc');
+      const modalBrains = document.getElementById('modal-brains');
+      const modalScore = document.getElementById('modal-score');
+      const modalRestart = document.getElementById('modal-restart');
+      const modalBrowse = document.getElementById('modal-browse');
+
+      const toastBox = document.getElementById('toast-box');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer = null;
+
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtor) audioCtx = new AudioCtor();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.06, slideTo = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastBox.classList.remove('opacity-0', '-translate-y-2');
+        toastBox.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.remove('opacity-100', 'translate-y-0');
+          toastBox.classList.add('opacity-0', '-translate-y-2');
+        }, 1500);
+      }
+
+      let playMode = true;
+      let gameOver = false;
+      let gameWon = false;
+      let rafId = null;
+      let score = 0;
+
+      const keys = { left: false, right: false, down: false };
+      let boostQueued = false;
+      let dropThroughTimer = 0;
+      let parkourTiles = [];
+      let braincells = [];
+      let particles = [];
+
+      const player = {
+        x: 120,
+        y: 80,
+        w: 30,
+        h: 30,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        squash: 0,
+        onGround: false,
+        jumpsLeft: 2,
+        targetX: null
+      };
+
+      const GRAVITY = 0.42;
+      const JUMP_VY = -11.2;     // Jump only when player presses Jump
+      const MOVE_ACCEL = 0.95;
+      const MAX_SPEED = 6.5;
+      const FRICTION = 0.86;
+
+      function buildWorld() {
+        const w = canvas.width;
+
+        // Slim glowing parkour lines ONLY (the only solid platforms in the game)
+        parkourTiles = [];
+        const totalH = Math.max(stage.scrollHeight - 140, 900);
+        const stepY = 96;
+        let idx = 0;
+        for (let y = 110; y < totalH; y += stepY) {
+          const lane = idx % 4;
+          let tx;
+          if (lane === 0) tx = w * 0.08;
+          else if (lane === 1) tx = w * 0.32;
+          else if (lane === 2) tx = w * 0.18;
+          else tx = Math.min(w - 140, w * 0.64);
+
+          parkourTiles.push({
+            id: idx,
+            x: Math.max(12, Math.min(tx, w - 130)),
+            y: y,
+            w: 118,
+            h: 5
+          });
+          idx++;
+        }
+
+        // 3. Place 10 glowing braincells on selected parkour tiles
+        braincells = [];
+        const count = 10;
+        const stride = Math.max(1, Math.floor(parkourTiles.length / count));
+        for (let i = 0; i < count; i++) {
+          const tile = parkourTiles[Math.min(i * stride, parkourTiles.length - 1)];
+          braincells.push({
+            id: i,
+            x: tile.x + tile.w / 2,
+            y: tile.y - 26,
+            r: 13,
+            collected: false,
+            phase: i * 0.8
+          });
+        }
+        hudTotal.textContent = String(braincells.length);
+      }
+
+      function resizeCanvas() {
+        canvas.width = stage.clientWidth;
+        canvas.height = stage.scrollHeight;
+        const prevCollected = braincells.map(b => b.collected);
+        buildWorld();
+        braincells.forEach((b, i) => {
+          if (prevCollected[i]) b.collected = true;
+        });
+      }
+
+      function spawnParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 1.5 + Math.random() * 3.2;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1,
+            life: 24 + Math.random() * 12,
+            maxLife: 36,
+            color,
+            size: 3 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function updateHUD() {
+        const collected = braincells.filter(b => b.collected).length;
+        hudBrains.textContent = String(collected);
+        hudScore.textContent = String(score);
+      }
+
+      function resetGame() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        gameOver = false;
+        gameWon = false;
+        score = 0;
+        particles = [];
+        buildWorld();
+        const startTile = parkourTiles[0];
+        player.x = startTile ? startTile.x + startTile.w / 2 - player.w / 2 : 120;
+        player.y = startTile ? startTile.y - player.h - 30 : 60;
+        player.vx = 0;
+        player.vy = 0;
+        player.facing = 1;
+        player.squash = 0;
+        player.onGround = false;
+        player.jumpsLeft = 2;
+        player.targetX = null;
+        dropThroughTimer = 0;
+        updateHUD();
+        if (playMode) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function triggerEndModal(won) {
+        gameOver = !won;
+        gameWon = won;
+        const collected = braincells.filter(b => b.collected).length;
+        modalBrains.textContent = `${collected}/${braincells.length}`;
+        modalScore.textContent = String(score);
+
+        if (won) {
+          modalBadge.textContent = 'ALL BRAINCELLS COLLECTED';
+          modalBadge.className = 'mx-auto mb-3 inline-flex rounded-full px-3 py-1 text-xs font-bold mono bg-teal-400/20 text-teal-200 border border-teal-400/40';
+          modalTitle.textContent = 'You Explored the Portfolio!';
+          modalDesc.textContent = 'You collected every braincell across Dilan’s portfolio. Feel free to click around, check GitHub repos, or say hi!';
+          playTone(523.25, 0.12, 'triangle', 0.08, 783.99);
+          setTimeout(() => playTone(783.99, 0.25, 'triangle', 0.08, 1046.5), 130);
+          if (typeof window.confetti === 'function') {
+            window.confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+          }
+        } else {
+          modalBadge.textContent = 'FELL OFF';
+          modalBadge.className = 'mx-auto mb-3 inline-flex rounded-full px-3 py-1 text-xs font-bold mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          modalTitle.textContent = 'Oops! Out of Bounds';
+          modalDesc.textContent = 'Try bouncing back up the glowing tiles or switch to Browse Mode to read freely.';
+          playTone(220, 0.28, 'sawtooth', 0.06, 90);
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function stepPhysics() {
+        if (!playMode || gameOver || gameWon) return;
+
+        if (keys.left) {
+          player.vx -= MOVE_ACCEL;
+          player.facing = -1;
+          player.targetX = null;
+        }
+        if (keys.right) {
+          player.vx += MOVE_ACCEL;
+          player.facing = 1;
+          player.targetX = null;
+        }
+
+        if (player.targetX !== null) {
+          const dx = player.targetX - (player.x + player.w / 2);
+          if (Math.abs(dx) < 10) {
+            player.targetX = null;
+          } else {
+            player.vx += Math.sign(dx) * MOVE_ACCEL * 0.85;
+            player.facing = dx > 0 ? 1 : -1;
+          }
+        }
+
+        player.vx *= FRICTION;
+        if (Math.abs(player.vx) < 0.08) player.vx = 0;
+        if (player.vx > MAX_SPEED) player.vx = MAX_SPEED;
+        if (player.vx < -MAX_SPEED) player.vx = -MAX_SPEED;
+
+        if (boostQueued && player.jumpsLeft > 0) {
+          player.vy = JUMP_VY;
+          player.onGround = false;
+          player.jumpsLeft--;
+          player.squash = 9;
+          playTone(420, 0.10, 'triangle', 0.06, 760);
+          spawnParticles(player.x + player.w / 2, player.y + player.h, '#5eead4', 7);
+          boostQueued = false;
+        } else {
+          boostQueued = false;
+        }
+
+        const prevBottom = player.y + player.h;
+        player.vy += GRAVITY;
+        if (player.vy > 11.5) player.vy = 11.5;
+
+        player.x += player.vx;
+        player.y += player.vy;
+
+        // Horizontal wrap-around like Doodle Jump!
+        if (player.x + player.w < 0) player.x = canvas.width;
+        if (player.x > canvas.width) player.x = -player.w;
+
+        if (keys.down) {
+          dropThroughTimer = 14;
+          if (player.vy < 4.5) player.vy = 4.5;
+        } else if (dropThroughTimer > 0) {
+          dropThroughTimer--;
+        }
+
+        // Stand calmly on glowing parkour lines (jump only when user triggers Jump!)
+        player.onGround = false;
+        if (player.vy >= 0 && dropThroughTimer === 0 && !keys.down) {
+          const curBottom = player.y + player.h;
+          for (const t of parkourTiles) {
+            const overlapX = player.x + player.w - 4 > t.x && player.x + 4 < t.x + t.w;
+            if (overlapX && prevBottom <= t.y + 12 && curBottom >= t.y) {
+              if (player.vy > 2.2) {
+                player.squash = 7;
+                playTone(260, 0.05, 'sine', 0.03, 320);
+              }
+              player.y = t.y - player.h;
+              player.vy = 0;
+              player.onGround = true;
+              player.jumpsLeft = 2;
+              break;
+            }
+          }
+        }
+
+        // Collect braincells
+        const px = player.x + player.w / 2;
+        const py = player.y + player.h / 2;
+        for (const b of braincells) {
+          if (b.collected) continue;
+          if (Math.hypot(px - b.x, py - b.y) < b.r + 20) {
+            b.collected = true;
+            score += 100;
+            updateHUD();
+            playTone(587.33, 0.09, 'triangle', 0.08, 987.77);
+            spawnParticles(b.x, b.y, '#f472b6', 14);
+            showToast('🧠 Braincell Collected! (+100)');
+            if (braincells.every(item => item.collected)) {
+              triggerEndModal(true);
+            }
+          }
+        }
+
+        // Abyss check
+        const abyssEl = document.getElementById('abyss-zone');
+        const stageRect = stage.getBoundingClientRect();
+        const abyssTop = abyssEl.getBoundingClientRect().top - stageRect.top;
+        if (player.y + player.h > abyssTop + 20) {
+          triggerEndModal(false);
+        }
+
+        // Instant, locked-in camera follow so the cat is always clearly visible
+        const stageTopDoc = stage.getBoundingClientRect().top + window.scrollY;
+        const playerDocY = stageTopDoc + player.y;
+        const vh = window.innerHeight;
+        const screenY = playerDocY - window.scrollY;
+        if (screenY > vh * 0.56) {
+          window.scrollTo(0, Math.max(0, playerDocY - vh * 0.56));
+        } else if (screenY < vh * 0.26 && window.scrollY > 0) {
+          window.scrollTo(0, Math.max(0, playerDocY - vh * 0.26));
+        }
+
+        if (player.squash > 0) player.squash--;
+      }
+
+      function drawBraincell(b, time) {
+        const bob = Math.sin(time * 0.0045 + b.phase) * 4;
+        const bx = b.x;
+        const by = b.y + bob;
+
+        ctx.save();
+        // Outer aura
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r + 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.22)';
+        ctx.fill();
+
+        // Neuron dendrites (cute glowing legs/arms like the video!)
+        ctx.strokeStyle = '#f9a8d4';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let a = 0; a < 6; a++) {
+          const ang = (Math.PI * 2 * a) / 6 + time * 0.0015;
+          ctx.beginPath();
+          ctx.moveTo(bx + Math.cos(ang) * 7, by + Math.sin(ang) * 7);
+          ctx.lineTo(bx + Math.cos(ang) * 14, by + Math.sin(ang) * 14);
+          ctx.stroke();
+        }
+
+        // Core braincell body
+        const grad = ctx.createRadialGradient(bx - 2, by - 2, 2, bx, by, 10);
+        grad.addColorStop(0, '#fdf2f8');
+        grad.addColorStop(0.6, '#f472b6');
+        grad.addColorStop(1, '#c084fc');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(bx, by, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute tiny eyes on the braincell
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath();
+        ctx.arc(bx - 2.5, by - 1, 1.3, 0, Math.PI * 2);
+        ctx.arc(bx + 2.5, by - 1, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCuteSprite(time) {
+        ctx.save();
+        const cx = player.x + player.w / 2;
+        const sq = player.squash > 0 ? Math.sin((player.squash / 10) * Math.PI) * 4 : 0;
+        const sx = 1 + sq * 0.06;
+        const sy = 1 - sq * 0.06;
+
+        ctx.translate(cx, player.y + player.h);
+        ctx.scale(sx, sy);
+
+        // Cute white/pastel glowing pixel-kitty sprite (matches Gazi's bright white sprite on dark blue!)
+        // Cat ears
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-11, -22); ctx.lineTo(-13, -32); ctx.lineTo(-4, -26);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(11, -22); ctx.lineTo(13, -32); ctx.lineTo(4, -26);
+        ctx.closePath(); ctx.fill();
+
+        // Pink inner ears
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.moveTo(-10, -23); ctx.lineTo(-11.5, -29); ctx.lineTo(-6, -25.5);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(10, -23); ctx.lineTo(11.5, -29); ctx.lineTo(6, -25.5);
+        ctx.closePath(); ctx.fill();
+
+        // Soft glowing white body
+        ctx.shadowColor = 'rgba(94, 234, 212, 0.55)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 14, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Rosy cheeks
+        const look = player.facing * 2.5;
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-6.5 + look, -12.5, 3, 1.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(6.5 + look, -12.5, 3, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sparkling eyes
+        ctx.fillStyle = '#09133a';
+        ctx.beginPath();
+        ctx.arc(-4.5 + look, -16, 2.5, 0, Math.PI * 2);
+        ctx.arc(4.5 + look, -16, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-5.1 + look, -16.8, 0.9, 0, Math.PI * 2);
+        ctx.arc(3.9 + look, -16.8, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny feet
+        ctx.fillStyle = '#5eead4';
+        ctx.beginPath();
+        ctx.ellipse(-5, -1.5, 4, 2, 0, 0, Math.PI * 2);
+        ctx.ellipse(5, -1.5, 4, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawGame(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!playMode) return;
+
+        // Draw slim neon parkour tiles
+        for (const t of parkourTiles) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(94, 234, 212, 0.65)';
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = '#5eead4';
+          ctx.beginPath();
+          ctx.roundRect(t.x, t.y, t.w, t.h, 3);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw braincells
+        for (const b of braincells) {
+          if (!b.collected) drawBraincell(b, time);
+        }
+
+        // Draw particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.1;
+          pt.life--;
+          if (pt.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = pt.life / pt.maxLife;
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+          ctx.globalAlpha = 1;
+        }
+
+        drawCuteSprite(time);
+      }
+
+      function loop(time) {
+        stepPhysics();
+        drawGame(time);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // Keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (!playMode) return;
+        const code = e.code;
+        const key = e.key;
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' '].includes(code) || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(key)) {
+          e.preventDefault();
+        }
+        ensureAudio();
+        if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'A') keys.left = true;
+        if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'D') keys.right = true;
+        if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'S') {
+          keys.down = true;
+          dropThroughTimer = 16;
+          if (player.vy < 4.5) player.vy = 4.5;
+        }
+        if (!e.repeat && (code === 'Space' || code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'W' || key === ' ')) {
+          boostQueued = true;
+        }
+        if (code === 'KeyR' || key === 'r' || key === 'R') resetGame();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const code = e.code;
+        const key = e.key;
+        if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'A') keys.left = false;
+        if (code === 'ArrowRight' || code === 'KeyD' || key === 'd' || key === 'D') keys.right = false;
+        if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'S') keys.down = false;
+      });
+
+      // Click anywhere on stage (not links/buttons) to steer/boost
+      stage.addEventListener('pointerdown', (e) => {
+        if (!playMode || gameOver || gameWon) return;
+        if (e.target.closest('a, button')) return;
+        window.focus();
+        ensureAudio();
+        const rect = stage.getBoundingClientRect();
+        const clickY = e.clientY - rect.top;
+        player.targetX = e.clientX - rect.left;
+        if (clickY < player.y - 10) {
+          boostQueued = true;
+        } else if (clickY > player.y + player.h + 20) {
+          dropThroughTimer = 18;
+          if (player.vy < 4.5) player.vy = 4.5;
+        }
+      });
+
+      function bindHold(btn, keyName) {
+        btn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); window.focus(); ensureAudio(); keys[keyName] = true; });
+        const off = (ev) => { ev.stopPropagation(); keys[keyName] = false; };
+        btn.addEventListener('pointerup', off);
+        btn.addEventListener('pointerleave', off);
+        btn.addEventListener('pointercancel', off);
+      }
+
+      bindHold(document.getElementById('ctrl-left'), 'left');
+      bindHold(document.getElementById('ctrl-right'), 'right');
+      bindHold(document.getElementById('ctrl-down'), 'down');
+      document.getElementById('ctrl-jump').addEventListener('pointerdown', (ev) => {
+        ev.preventDefault(); ev.stopPropagation(); window.focus(); ensureAudio(); boostQueued = true;
+      });
+
+      function setPlayMode(enabled) {
+        playMode = enabled;
+        modeLabel.textContent = enabled ? 'GAME MODE' : 'BROWSE MODE';
+        modeDot.className = enabled ? 'h-2 w-2 rounded-full bg-teal-300' : 'h-2 w-2 rounded-full bg-slate-400';
+        touchControls.style.display = enabled ? 'flex' : 'none';
+        controlsHint.style.display = enabled ? 'flex' : 'none';
+        if (!enabled) {
+          keys.left = keys.right = keys.down = false;
+          dropThroughTimer = 0;
+          player.targetX = null;
+        }
+      }
+
+      btnMode.addEventListener('click', () => { ensureAudio(); setPlayMode(!playMode); });
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        if (soundEnabled) playTone(520, 0.08, 'triangle', 0.05);
+      });
+      btnRestart.addEventListener('click', () => { ensureAudio(); setPlayMode(true); resetGame(); });
+      modalRestart.addEventListener('click', () => { ensureAudio(); setPlayMode(true); resetGame(); });
+      modalBrowse.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        setPlayMode(false);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        canvas.width = stage.clientWidth;
+        canvas.height = stage.scrollHeight;
+        resetGame();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
